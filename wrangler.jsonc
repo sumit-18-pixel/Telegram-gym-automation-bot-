@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "gym-manager-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "451c9d79-5bda-4b22-880a-bb42000a2406",
       "migrations_dir": "database/migrations"
     }
   ],
