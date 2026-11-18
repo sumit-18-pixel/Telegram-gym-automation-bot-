@@ -1,0 +1,26 @@
+{
+  "name": "gym-manager-bot",
+  "version": "1.0.0",
+  "description": "Multi-tenant Gym Management Telegram Automation Bot on Cloudflare Workers & D1",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/**/*.test.js",
+    "db:migrate:local": "wrangler d1 migrations apply gym-manager-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply gym-manager-db --remote"
+  },
+  "keywords": [
+    "gym-manager",
+    "telegram-bot",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "saas"
+  ],
+  "author": "Gym Manager Team",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.114.0"
+  }
+}

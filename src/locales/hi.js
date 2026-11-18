@@ -1,0 +1,133 @@
+// src/locales/hi.js
+
+export default {
+  // Common buttons & labels
+  btn_cancel: '❌ रद्द करें (Cancel)',
+  btn_back: '⬅️ पीछे जाएँ (Back)',
+  btn_confirm: '✅ सुरक्षित करें (Confirm & Save)',
+  btn_today: '📅 आज (Today)',
+  btn_full_amount: '💰 पूरा भुगतान (Full Payment)',
+  btn_partial_amount: '💵 आंशिक / अन्य (Partial)',
+  btn_zero_amount: '⏳ बाद में दें (₹0)',
+  btn_cash: '💵 नकद (Cash)',
+  btn_upi: '📱 UPI',
+  btn_bank: '🏦 बैंक ट्रांसफर',
+  btn_other: '💳 अन्य',
+
+  // Welcome & Dashboard
+  welcome_title: '🏋️‍♂️ *{gym_name} में आपका स्वागत है*',
+  welcome_sub: 'आपका कम्प्लीट जिम मैनेजमेंट बॉट। सदस्यों, फीस और रिन्यूअल को आसान बटनों से मैनेज करें।',
+  select_language_prompt: '🌐 *कृपया अपनी पसंदीदा भाषा चुनें:*\nPlease choose your preferred language:',
+  dashboard_title: '🏋️‍♂️ *{gym_name} – मुख्य डैशबोर्ड*',
+  dashboard_desc: 'आगे बढ़ने के लिए नीचे दिए गए बटन पर क्लिक करें:',
+  
+  // Dashboard Buttons
+  btn_add_member: '➕ नया सदस्य जोड़ें',
+  btn_all_members: '👥 सभी सदस्य',
+  btn_search_member: '🔍 सदस्य खोजें',
+  btn_expiring: '⚠️ समाप्त हो रही सदस्यताएँ',
+  btn_renew: '🔄 सदस्यता रिन्यू करें',
+  btn_payments: '💳 भुगतान दर्ज करें',
+  btn_reports: '📊 रिपोर्ट्स और हिसाब',
+  btn_settings: '⚙️ सेटिंग्स',
+
+  // Wizard: Add Member
+  wizard_add_title: '➕ *नया सदस्य जोड़ें*',
+  step_name: '👤 *स्टेप 1/6: सदस्य का नाम*\n\nकृपया सदस्य का पूरा नाम लिखें:',
+  step_mobile: '📱 *स्टेप 2/6: मोबाइल नंबर*\n\nकृपया 10 अंकों का मोबाइल नंबर लिखें:',
+  step_plan: '📦 *स्टेप 3/6: प्लान चुनें*\n\nउपलब्ध प्लान्स में से एक चुनें:',
+  step_joining_date: '📅 *स्टेप 4/6: जुड़ने की तारीख*\n\n*आज* पर क्लिक करें या `YYYY-MM-DD` फॉर्मेट में तारीख लिखें:',
+  step_fee: '💰 *स्टेप 5/6: सदस्यता फीस*\n\nप्लान की निर्धारित फीस *{fee}* है।\nतय की गई फीस ₹ में लिखें, या नीचे बटन दबाएं:',
+  btn_keep_fee: '✅ फीस {fee} रखें',
+  step_paid: '💵 *स्टेप 6/6: आज जमा की गई राशि*\n\nकुल फीस: *{fee}*\nआज सदस्य ने कितने रुपये जमा किए?',
+  step_payment_mode: '💳 *भुगतान का माध्यम चुनें*\n\nप्राप्त राशि: *{amount}*। भुगतान का तरीका चुनें:',
+  
+  confirm_member_title: '📋 *सदस्य विवरण की पुष्टि करें*',
+  confirm_member_body: '👤 *नाम:* {name}\n📱 *मोबाइल:* {mobile}\n📦 *प्लान:* {plan} ({duration} महीने)\n📅 *जुड़ने की तारीख:* {start_date}\n⏳ *समाप्ति तारीख:* {end_date}\n💰 *कुल फीस:* {total_fee}\n💵 *आज जमा:* {paid_fee}\n⚠️ *बाकी बकाया:* {balance}\n💳 *माध्यम:* {mode}',
+  
+  member_added_success: '🎉 *सदस्य सफलतापूर्वक जुड़ गया!*\n\n🆔 *सदस्य आईडी:* `{code}`\n👤 *नाम:* {name}\n📱 *मोबाइल:* {mobile}\n📅 *समाप्ति तारीख:* {end_date}\n💰 *बाकी फीस:* {balance}',
+  btn_view_profile: '👤 प्रोफाइल देखें',
+  btn_quick_renew: '🔄 रिन्यू करें',
+  btn_record_payment: '💵 फीस जमा करें',
+
+  // Search & Member Profile
+  search_prompt: '🔍 *सदस्य खोजें*\n\nसदस्य का नाम, मोबाइल नंबर, या आईडी (उदा. `GM-1001`) लिखें:',
+  search_results_title: '🔍 *खोज परिणाम ({count})*',
+  no_members_found: '❌ `{query}` से कोई सदस्य नहीं मिला। कृपया दोबारा प्रयास करें।',
+  member_profile_title: '🏋️‍♂️ *सदस्य प्रोफाइल – {code}*',
+  member_profile_body: '👤 *नाम:* {name}\n📱 *मोबाइल:* {mobile}\n📊 *स्थिति:* {status}\n📅 *शुरुआत:* {joining_date}\n\n📦 *सक्रिय प्लान:* {plan}\n⏳ *वैधता तक:* {end_date} ({days_left})\n\n💰 *कुल फीस:* {total_fee}\n💵 *जमा राशि:* {paid_fee}\n⚠️ *बाकी बकाया:* {balance}',
+  btn_archive: '📁 सदस्य को आर्काइव करें',
+  member_archived_success: '✅ सदस्य `{code}` को आर्काइव कर दिया गया है।',
+
+  // Status Labels
+  status_active: '🟢 सक्रिय (Active)',
+  status_expired: '🔴 समाप्त (Expired)',
+  status_expiring: '🟡 जल्द समाप्त (Expiring)',
+  status_archived: '⚪ आर्काइव (Archived)',
+  days_left_positive: '{days} दिन बाकी',
+  days_left_today: 'आज समाप्त हो रहा है!',
+  days_left_negative: '{days} दिन पहले समाप्त',
+
+  // All Members List
+  all_members_title: '👥 *सभी सदस्य ({total})*',
+  page_indicator: 'पेज {page} / {totalPages}',
+  btn_prev: '⬅️ पिछला',
+  btn_next: 'अगला ➡️',
+
+  // Expiring Memberships
+  expiring_title: '⚠️ *समाप्त हो रही या समाप्त सदस्यताएँ*',
+  no_expiring_members: '🎉 बहुत बढ़िया! अगले 7 दिनों में कोई सदस्यता समाप्त नहीं हो रही है।',
+
+  // Renew Membership
+  renew_wizard_title: '🔄 *सदस्यता रिन्यू करें*',
+  renew_select_member: 'रिन्यू करने के लिए सदस्य खोजें या चुनें:',
+  renew_step_plan: '📦 *{name} के लिए नया प्लान चुनें*:\n(मौजूदा समाप्ति: {current_expiry})',
+  renew_step_fee: '💰 *रिन्यूअल फीस*\n*{plan}* की तय फीस *{fee}* है।\nफीस दर्ज करें या बटन दबाएं:',
+  renew_step_paid: '💵 *रिन्यूअल पर जमा राशि*\nकुल फीस: *{fee}*\nआज कितना भुगतान प्राप्त हुआ?',
+  renew_confirm_body: '🔄 *{name} के रिन्यूअल की पुष्टि करें*\n\n📦 *नया प्लान:* {plan}\n📅 *नई शुरुआत तारीख:* {start_date}\n⏳ *नई समाप्ति तारीख:* {end_date}\n💰 *कुल फीस:* {total_fee}\n💵 *आज जमा:* {paid_fee}\n⚠️ *बाकी बकाया:* {balance}\n💳 *माध्यम:* {mode}',
+  renew_success: '🎉 *सदस्यता सफलतापूर्वक रिन्यू हो गई!*\n\n👤 *सदस्य:* {name}\n⏳ *नई समाप्ति तारीख:* {end_date}\n⚠️ *बाकी बकाया:* {balance}',
+
+  // Record Payment
+  payment_wizard_title: '💳 *भुगतान दर्ज करें*',
+  payment_select_member: 'भुगतान दर्ज करने के लिए सदस्य चुनें:',
+  payment_no_dues: '✅ इस सदस्य पर कोई बकाया फीस नहीं है (बैलेंस: ₹0)।',
+  payment_step_amount: '💵 *{name} के लिए फीस दर्ज करें*\n\nकुल बकाया राशि: *{balance}*\nप्राप्त हुई राशि ₹ में लिखें:',
+  payment_confirm_body: '💳 *भुगतान की पुष्टि करें*\n\n👤 *सदस्य:* {name}\n💵 *जमा राशि:* {amount}\n💳 *माध्यम:* {mode}\n⚠️ *इसके बाद बाकी बकाया:* {remaining}',
+  payment_success: '✅ *भुगतान सफलतापूर्वक दर्ज किया गया!*\n\n👤 *सदस्य:* {name}\n💵 *प्राप्त राशि:* {amount} ({mode})\n⚠️ *बाकी बकाया:* {balance}',
+
+  // Reports
+  reports_title: '📊 *{gym_name} – व्यावसायिक रिपोर्ट*',
+  reports_summary: '👥 *कुल सदस्य:* {total_members}\n🟢 *सक्रिय सदस्य:* {active_members}\n🟡 *7 दिन में समाप्त:* {expiring_members}\n🔴 *समाप्त सदस्य:* {expired_members}\n\n💰 *आज की कुल वसूली:* {today_collection}\n📅 *इस महीने की वसूली:* {month_collection}\n⚠️ *कुल बाकी बकाया (Dues):* {total_dues}',
+  btn_download_csv: '📥 सदस्यों की CSV लिस्ट डाउनलोड करें',
+  csv_generating: '⏳ सभी सदस्यों की CSV रिपोर्ट तैयार की जा रही है...',
+  csv_caption: '📄 *सदस्य सूची रिपोर्ट ({gym_name})*\nतारीख: {date}',
+
+  // Settings
+  settings_title: '⚙️ *सेटिंग्स – {gym_name}*',
+  settings_body: '🌐 *वर्तमान भाषा:* {language}\n🏢 *जिम का नाम:* {gym_name}\n🆔 *जिम आईडी:* `{gym_id}`',
+  btn_change_language: '🌐 भाषा बदलें / Change Language',
+  btn_plans_manage: '📋 प्लान्स और कीमतें देखें',
+  language_updated: '✅ भाषा बदलकर *हिन्दी* कर दी गई है!',
+
+  // Admin Panel (Platform Admin)
+  admin_title: '👑 *प्लेटफ़ॉर्म सुपर एडमिन*',
+  admin_body: 'जिम जोड़ें और प्रबंधित करें।',
+  btn_admin_register_gym: '🏢 नया जिम रजिस्टर करें',
+  btn_admin_list_gyms: '📋 सभी रजिस्टर्ड जिम देखें',
+  admin_enter_gym_name: '🏢 रजिस्टर करने के लिए *जिम का नाम* लिखें:',
+  admin_enter_owner_telegram: '👤 मालिक का *टेलीग्राम आईडी* (अंकों में, उदा. `12345678`) लिखें:',
+  admin_enter_phone: '📱 जिम या मालिक का फोन नंबर लिखें:',
+  admin_enter_city: '📍 जिम का शहर / लोकेशन लिखें:',
+  admin_gym_created: '🎉 *नया जिम सफलतापूर्वक रजिस्टर हो गया!*\n\n🆔 *जिम आईडी:* `{gym_id}`\n🏢 *नाम:* {name}\n👤 *मालिक टेलीग्राम आईडी:* `{owner_id}`\n📍 *शहर:* {city}',
+  admin_unauthorized: '⛔ *पहुँच अस्वीकृत।* आपके पास सुपर एडमिन अनुमति नहीं है।',
+
+  // Errors & Alerts
+  error_invalid_mobile: '❌ अमान्य मोबाइल नंबर। कृपया 10 अंकों का सही भारतीय मोबाइल नंबर दर्ज करें (उदा. 9876543210):',
+  error_duplicate_mobile: '❌ मोबाइल नंबर `{mobile}` वाला सदस्य इस जिम में पहले से रजिस्टर्ड है।\nकृपया दूसरा मोबाइल नंबर दर्ज करें:',
+  error_invalid_name: '❌ कृपया एक मान्य नाम दर्ज करें (2 से 50 अक्षर):',
+  error_invalid_amount: '❌ कृपया अंकों में सही राशि दर्ज करें (उदा. 1500):',
+  error_generic: '⚠️ कुछ गड़बड़ हुई। कृपया दोबारा प्रयास करें या /start दबाएं।',
+  action_cancelled: '❌ प्रक्रिया रद्द कर दी गई। मुख्य मेनू पर लौट रहे हैं।',
+  unregistered_user: '👋 नमस्कार! आप अभी तक जिम मैनेजर के रूप में रजिस्टर्ड नहीं हैं।\nकृपया अपने टेलीग्राम आईडी `{telegram_id}` के साथ एडमिन से संपर्क करें।',
+  gym_suspended: '⚠️ आपका जिम खाता निलंबित कर दिया गया है। कृपया प्लेटफ़ॉर्म सपोर्ट से संपर्क करें।'
+};
