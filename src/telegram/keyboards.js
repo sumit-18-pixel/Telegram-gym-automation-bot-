@@ -225,3 +225,82 @@ export function getPaginationKeyboard(page, totalPages, prefix, lang) {
 
   return { inline_keyboard: keyboard };
 }
+
+/**
+ * Guest Welcome Gateway Keyboard
+ */
+export function getGuestWelcomeKeyboard(lang = 'en') {
+  return {
+    inline_keyboard: [
+      [{ text: t('btn_guest_member', lang), callback_data: 'guest:member_login' }],
+      [{ text: t('btn_guest_owner', lang), callback_data: 'guest:owner_info' }],
+      [{ text: t('btn_change_language', lang), callback_data: 'guest:lang' }]
+    ]
+  };
+}
+
+/**
+ * Member Login - Reply Keyboard for Native Phone Sharing
+ */
+export function getMemberShareContactKeyboard(lang = 'en') {
+  return {
+    keyboard: [
+      [{ text: t('btn_share_contact', lang), request_contact: true }],
+      [{ text: t('btn_cancel', lang) }]
+    ],
+    resize_keyboard: true,
+    one_time_keyboard: true
+  };
+}
+
+/**
+ * Member Portal Dashboard Keyboard
+ */
+export function getMemberDashboardKeyboard(lang = 'en') {
+  return {
+    inline_keyboard: [
+      [
+        { text: t('btn_mem_card', lang), callback_data: 'mem:card' },
+        { text: t('btn_mem_payments', lang), callback_data: 'mem:payments' }
+      ],
+      [
+        { text: t('btn_mem_renew', lang), callback_data: 'mem:renew' },
+        { text: t('btn_mem_contact', lang), callback_data: 'mem:contact' }
+      ],
+      [
+        { text: t('btn_change_language', lang), callback_data: 'mem:lang' },
+        { text: t('btn_mem_unlink', lang), callback_data: 'mem:unlink' }
+      ]
+    ]
+  };
+}
+
+/**
+ * Member Renewal Plan Selector Keyboard
+ */
+export function getMemberRenewKeyboard(plans, lang = 'en') {
+  const keyboard = plans.map(p => [
+    {
+      text: `📦 ${p.name} - ${formatINR(p.price_paise)} (${p.duration_months} M)`,
+      callback_data: `mem_plan:${p.id}`
+    }
+  ]);
+
+  keyboard.push([{ text: t('btn_back_to_pass', lang), callback_data: 'mem:card' }]);
+  return { inline_keyboard: keyboard };
+}
+
+/**
+ * Multiple Gym Selector Keyboard for Member Phone Match
+ */
+export function getGymSelectionKeyboard(memberships, lang = 'en') {
+  const keyboard = memberships.map(m => [
+    {
+      text: `🏢 ${m.gym_name} (${m.member_code})`,
+      callback_data: `mem_select_gym:${m.id}`
+    }
+  ]);
+
+  keyboard.push([{ text: t('btn_cancel', lang), callback_data: 'action:cancel' }]);
+  return { inline_keyboard: keyboard };
+}

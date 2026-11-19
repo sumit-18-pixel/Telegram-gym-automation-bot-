@@ -33,28 +33,48 @@ export class AuthService {
       user = await this.db.getUserByTelegramId(telegramId);
     }
 
-    if (!user) {
+    // Check if user is a linked gym member
+    let member = await this.db.getMemberByTelegramId(telegramId);
+
+    if (!user && !member) {
       return {
         isAuthenticated: false,
         isPlatformAdmin: false,
+        role: 'guest',
         language: 'en',
         user: null,
-        gym: null
+        gym: null,
+        member: null
       };
     }
 
     // Check if platform admin override applies
-    const hasAdminRole = user.role === 'platform_admin' || isPlatformAdmin;
+    const hasAdminRole = (user && user.role === 'platform_admin') || isPlatformAdmin;
+    const isStaff = user && (user.role === 'gym_owner' || user.role === 'gym_manager');
+    const isMember = (user && user.role === 'member') || (!isStaff && !hasAdminRole && !!member);
+
+    const resolvedRole = hasAdminRole
+      ? 'platform_admin'
+      : isStaff
+      ? user.role
+      : isMember
+      ? 'member'
+      : 'guest';
+
+    const gymId = member ? member.gym_id : (user ? user.gym_id : null);
+    const gymName = member ? member.gym_name : (user ? user.gym_name : 'My Gym');
+    const gymStatus = member ? member.gym_status : (user ? user.gym_status : 'active');
 
     return {
       isAuthenticated: true,
       isPlatformAdmin: hasAdminRole,
-      role: hasAdminRole ? 'platform_admin' : user.role,
-      language: user.language || 'en',
-      gymId: user.gym_id,
-      gymName: user.gym_name || 'My Gym',
-      isGymActive: user.gym_status !== 'suspended',
-      user
+      role: resolvedRole,
+      language: (member && member.language) || (user && user.language) || 'en',
+      gymId,
+      gymName: gymName || 'My Gym',
+      isGymActive: gymStatus !== 'suspended',
+      user,
+      member
     };
   }
 }

@@ -129,5 +129,38 @@ export default {
   error_generic: '⚠️ Something went wrong. Please try again or tap /start to refresh.',
   action_cancelled: '❌ Action cancelled. Returning to main menu.',
   unregistered_user: '👋 Welcome! You are not registered as a gym manager yet.\nPlease contact your platform administrator with your Telegram ID: `{telegram_id}`',
-  gym_suspended: '⚠️ Your gym account has been suspended. Please contact platform support.'
+  gym_suspended: '⚠️ Your gym account has been suspended. Please contact platform support.',
+
+  // Guest Onboarding & Role Selection
+  btn_guest_member: '👤 I am a Gym Member / सदस्य लॉगिन',
+  btn_guest_owner: '👔 Gym Owner / Manager Info',
+  guest_welcome_title: '🏋️‍♂️ *Welcome to Gym Automation!*',
+  guest_welcome_body: 'Manage your gym or access your personal gym membership card directly through Telegram.\n\nPlease select your role below to get started:',
+  guest_owner_info_text: '👔 *Gym Owner & Manager Onboarding*\n\nTo onboard your gym onto this platform, please reach out to the platform admin with your Telegram ID: `{telegram_id}`\n\nOnce registered, you can manage your members, fees, renewals, and automatic reminders right here!',
+  step_member_login_phone: '📱 *Member Login*\n\nPlease share your phone number using the button below or type your 10-digit registered mobile number (e.g. `9876543210`):',
+  btn_share_contact: '📱 Share Phone Number',
+  mem_not_found: '❌ No active gym membership found for mobile number *{mobile}*.\n\nPlease make sure your gym owner has added you with this exact phone number, or check with your gym front desk.',
+  mem_multiple_gyms_found: '🏢 *Multiple Memberships Found*\n\nYou are registered with multiple gyms. Please select which gym you would like to view:',
+  mem_login_success: '🎉 *Welcome, {name}!*\nYour Telegram account has been linked to *{gym_name}*.\nHere is your Digital Membership Pass:',
+
+  // Member Portal & Digital Card
+  btn_mem_card: '🪪 My Pass',
+  btn_mem_payments: '🧾 Payment Receipts',
+  btn_mem_renew: '🔄 Request Renewal',
+  btn_mem_contact: '📞 Gym Info & Timings',
+  btn_mem_unlink: '🚪 Disconnect Account',
+  btn_back_to_pass: '⬅️ Back to Pass',
+  mem_card_template: '🏋️‍♂️ *{gym_name} – Digital Pass*\n\n👤 *Member:* {name}\n🆔 *Member ID:* `{code}`\n📱 *Mobile:* {mobile}\n\n📦 *Plan:* {plan}\n📅 *Start Date:* {start_date}\n⏳ *Expiry Date:* {end_date}\n📊 *Status:* {status}\n\n💰 *Total Fee:* {total_fee}\n💵 *Paid Fee:* {paid_fee}{balance_notice}',
+  mem_card_status_active: '🟢 Active (Expires in {days} days)',
+  mem_card_status_today: '🚨 Expires TODAY',
+  mem_card_status_expired: '🔴 Expired ({days} days ago)',
+  mem_card_no_active_plan: '⚪ No active subscription',
+  mem_card_due: 'Pending Due',
+  mem_card_all_clear: 'Fees fully paid',
+  mem_payments_title: '🧾 *Your Payment Receipts*',
+  mem_no_payments: 'ℹ️ No payments recorded yet. Contact your gym manager for receipt information.',
+  mem_renew_select_plan: '🔄 *Request Membership Renewal*\n\nPlease choose a plan below to send a renewal request to your gym manager:',
+  mem_renew_success: '✅ *Renewal Request Sent!*\n\nYour request for *{plan_name}* ({price}) has been sent to *{gym_name}* management.\nThey will verify your payment and extend your pass shortly.',
+  mem_contact_info: '🏢 *{gym_name} – Contact & Info*\n\n📍 *City:* {city}\n📱 *Phone:* {phone}\n\nFor questions about your membership, fees, or gym hours, feel free to contact gym staff!',
+  mem_unlinked_success: '✅ Your Telegram account has been disconnected from your gym pass. Type /start anytime to log in again.'
 };

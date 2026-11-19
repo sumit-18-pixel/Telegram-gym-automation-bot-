@@ -85,10 +85,47 @@ export class ReminderService {
         ]
       };
 
-      // 3. Send via Telegram
+      // 3. Send via Telegram to Gym Owner
       await sendMessage(this.botToken, gym.owner_telegram_id, message, {
         reply_markup: replyMarkup
       });
+
+      // 3b. Send direct personal reminder to Member if connected on Telegram
+      if (sub.member_telegram_id) {
+        let memberMsg = '';
+        if (reminderType === '7_days') {
+          memberMsg = `👋 *Hello ${sub.full_name}!*\n\n` +
+            `Your gym membership at *${gym.name}* will expire in *7 days* (on ${formatDisplayDate(sub.end_date)}).\n\n` +
+            `To keep working towards your fitness goals without interruption, please renew your membership at the front desk or tap below to request renewal!`;
+        } else if (reminderType === '3_days') {
+          memberMsg = `⚠️ *Reminder: 3 Days Left!*\n\n` +
+            `Hello ${sub.full_name}, your membership at *${gym.name}* expires in *3 days* (on ${formatDisplayDate(sub.end_date)}).\n\n` +
+            `Tap below to request a renewal or visit the gym desk today!`;
+        } else if (reminderType === 'today') {
+          memberMsg = `🚨 *Your Membership Expires Today!*\n\n` +
+            `Hello ${sub.full_name}, your membership at *${gym.name}* expires *TODAY* (${formatDisplayDate(sub.end_date)}).\n\n` +
+            `Please renew today to avoid any break in gym access.`;
+        } else if (reminderType === 'expired') {
+          memberMsg = `🔴 *Membership Expired*\n\n` +
+            `Hello ${sub.full_name}, your membership at *${gym.name}* expired on ${formatDisplayDate(sub.end_date)}.\n\n` +
+            `We miss you at the gym! Tap below to request renewal and get back on track.`;
+        }
+
+        const memberMarkup = {
+          inline_keyboard: [
+            [{ text: '🔄 Request Renewal', callback_data: `mem_renew` }],
+            [{ text: '🪪 View Membership Pass', callback_data: `mem_card` }]
+          ]
+        };
+
+        try {
+          await sendMessage(this.botToken, sub.member_telegram_id, memberMsg, {
+            reply_markup: memberMarkup
+          });
+        } catch (mErr) {
+          console.warn(`Failed to deliver direct reminder to member ${sub.member_id}:`, mErr.message);
+        }
+      }
 
       // 4. Record sent reminder in database
       await this.db.recordReminderSent(gym.id, sub.member_id, sub.id, reminderType, today);

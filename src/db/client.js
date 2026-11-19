@@ -123,12 +123,17 @@ export class DbClient {
   }
 
   /**
-   * Update user language preference
+   * Update user language preference (supports both staff in users table and members in members table)
    */
   async updateUserLanguage(telegramId, language) {
     const now = getNowIST();
-    return this.db
+    await this.db
       .prepare(`UPDATE users SET language = ?, updated_at = ? WHERE telegram_id = ?`)
+      .bind(language, now, telegramId)
+      .run();
+
+    await this.db
+      .prepare(`UPDATE members SET language = ?, updated_at = ? WHERE telegram_id = ?`)
       .bind(language, now, telegramId)
       .run();
   }
@@ -533,7 +538,7 @@ export class DbClient {
   async getExpiringSubscriptions(gymId, fromDate, toDate) {
     const { results } = await this.db
       .prepare(
-        `SELECT s.*, m.full_name, m.mobile, m.member_code
+        `SELECT s.*, m.full_name, m.mobile, m.member_code, m.telegram_id as member_telegram_id
          FROM subscriptions s
          JOIN members m ON s.member_id = m.id
          WHERE s.gym_id = ? 
@@ -751,5 +756,89 @@ export class DbClient {
       )
       .bind(gymId, telegramId, action, JSON.stringify(details), now)
       .run();
+  }
+
+  // ==========================================================================
+  // 11. MEMBER PORTAL & SELF-SERVICE
+  // ==========================================================================
+
+  /**
+   * Find member by linked Telegram ID (including gym info & active subscription)
+   */
+  async getMemberByTelegramId(telegramId) {
+    return this.db
+      .prepare(
+        `SELECT m.*, 
+                g.name as gym_name, g.phone as gym_phone, g.city as gym_city, g.status as gym_status,
+                g.owner_telegram_id as gym_owner_telegram_id,
+                s.id as subscription_id, s.plan_name, s.duration_months, s.start_date, s.end_date,
+                s.total_fee_paise, s.paid_fee_paise, s.status as subscription_status
+         FROM members m
+         JOIN gyms g ON m.gym_id = g.id
+         LEFT JOIN subscriptions s ON m.id = s.member_id AND s.status IN ('active', 'expired')
+         WHERE m.telegram_id = ?
+         ORDER BY s.id DESC
+         LIMIT 1`
+      )
+      .bind(telegramId)
+      .first();
+  }
+
+  /**
+   * Find all gym memberships by 10-digit mobile number
+   */
+  async getMembersByMobile(mobile) {
+    const { results } = await this.db
+      .prepare(
+        `SELECT m.*, g.name as gym_name, g.city as gym_city, g.status as gym_status
+         FROM members m
+         JOIN gyms g ON m.gym_id = g.id
+         WHERE m.mobile = ? AND m.status != 'archived' AND g.status = 'active'
+         ORDER BY m.id DESC`
+      )
+      .bind(mobile)
+      .all();
+    return results || [];
+  }
+
+  /**
+   * Link a Telegram user ID to a member profile
+   */
+  async linkMemberTelegram(gymId, memberId, telegramId) {
+    const now = getNowIST();
+    await this.db
+      .prepare(`UPDATE members SET telegram_id = ?, updated_at = ? WHERE id = ? AND gym_id = ?`)
+      .bind(telegramId, now, memberId, gymId)
+      .run();
+
+    return this.getMemberProfile(gymId, memberId);
+  }
+
+  /**
+   * Unlink a Telegram account from member record
+   */
+  async unlinkMemberTelegram(telegramId) {
+    const now = getNowIST();
+    return this.db
+      .prepare(`UPDATE members SET telegram_id = NULL, updated_at = ? WHERE telegram_id = ?`)
+      .bind(now, telegramId)
+      .run();
+  }
+
+  /**
+   * Get all payment records for a member
+   */
+  async getMemberPaymentHistory(gymId, memberId) {
+    const { results } = await this.db
+      .prepare(
+        `SELECT p.*, s.plan_name
+         FROM payments p
+         LEFT JOIN subscriptions s ON p.subscription_id = s.id
+         WHERE p.gym_id = ? AND p.member_id = ?
+         ORDER BY p.id DESC`
+      )
+      .bind(gymId, memberId)
+      .all();
+    return results || [];
   }
 }

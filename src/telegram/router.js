@@ -8,6 +8,7 @@ import { PaymentHandler } from '../handlers/paymentHandler.js';
 import { ReportHandler } from '../handlers/reportHandler.js';
 import { SettingsHandler } from '../handlers/settingsHandler.js';
 import { AdminHandler } from '../handlers/adminHandler.js';
+import { MemberPortalHandler } from '../handlers/memberPortalHandler.js';
 import { t } from '../locales/index.js';
 
 export class TelegramRouter {
@@ -29,6 +30,7 @@ export class TelegramRouter {
     this.reportHandler = new ReportHandler(db, botToken);
     this.settingsHandler = new SettingsHandler(db, botToken);
     this.adminHandler = new AdminHandler(db, botToken);
+    this.memberPortalHandler = new MemberPortalHandler(db, botToken);
   }
 
   /**
@@ -61,7 +63,17 @@ export class TelegramRouter {
 
     const authCtx = await this.authService.resolveUser(telegramId, message.from);
 
-    // 1. Slash Commands
+    // 1. Native Contact Sharing
+    if (message.contact && message.contact.phone_number) {
+      return this.memberPortalHandler.processPhoneSubmission(
+        chatId,
+        telegramId,
+        message.contact.phone_number,
+        authCtx.language
+      );
+    }
+
+    // 2. Slash Commands
     if (text === '/start' || text === '/help') {
       return this.startHandler.handleStart(chatId, telegramId, authCtx);
     }
@@ -70,15 +82,29 @@ export class TelegramRouter {
       return this.adminHandler.renderAdminMenu(chatId, authCtx);
     }
 
-    if (text === '/cancel') {
+    if (text === '/cancel' || text === '❌ Cancel' || text === t('btn_cancel', authCtx.language)) {
       await this.db.clearConversation(telegramId);
       await sendMessage(this.botToken, chatId, t('action_cancelled', authCtx.language));
+      if (authCtx.role === 'member' && authCtx.member) {
+        return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+      }
+      if (authCtx.role === 'guest') {
+        return this.startHandler.renderGuestWelcome(chatId, telegramId, authCtx.language);
+      }
       return this.startHandler.renderDashboard(chatId, authCtx);
     }
 
-    // 2. Active Conversational State Machine Check
+    // 3. Active Conversational State Machine Check
     const conv = await this.db.getConversation(telegramId);
     if (conv && conv.state !== 'IDLE') {
+      if (conv.state === 'MEMBER_LOGIN') {
+        return this.memberPortalHandler.processPhoneSubmission(
+          chatId,
+          telegramId,
+          text,
+          authCtx.language
+        );
+      }
       if (conv.state === 'ADD_MEMBER') {
         return this.memberHandler.processAddMemberStep(chatId, telegramId, text, authCtx, conv);
       }
@@ -96,7 +122,14 @@ export class TelegramRouter {
       }
     }
 
-    // If no active wizard, display dashboard
+    // 4. If no active wizard, display role-appropriate screen
+    if (authCtx.role === 'member' && authCtx.member) {
+      return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+    }
+    if (authCtx.role === 'guest') {
+      return this.startHandler.renderGuestWelcome(chatId, telegramId, authCtx.language);
+    }
+
     return this.startHandler.renderDashboard(chatId, authCtx);
   }
 
@@ -117,20 +150,89 @@ export class TelegramRouter {
     // 1. Language Selection
     if (data.startsWith('lang:')) {
       const selectedLang = data.split(':')[1];
-      return this.settingsHandler.setLanguage(chatId, telegramId, selectedLang);
+      await this.settingsHandler.setLanguage(chatId, telegramId, selectedLang);
+      const updatedCtx = await this.authService.resolveUser(telegramId, query.from);
+      if (updatedCtx.role === 'member' && updatedCtx.member) {
+        return this.memberPortalHandler.renderMemberCard(chatId, updatedCtx.member, selectedLang);
+      }
+      if (updatedCtx.role === 'guest') {
+        return this.startHandler.renderGuestWelcome(chatId, telegramId, selectedLang);
+      }
+      return this.startHandler.renderDashboard(chatId, updatedCtx);
     }
 
-    // 2. Cancel Action
-    if (data === 'action:cancel') {
+    // 2. Guest Actions
+    if (data === 'guest:member_login') {
+      return this.memberPortalHandler.startLoginFlow(chatId, telegramId, authCtx.language);
+    }
+    if (data === 'guest:owner_info') {
+      return this.startHandler.renderOwnerInfo(chatId, telegramId, authCtx.language);
+    }
+    if (data === 'guest:lang') {
+      return this.settingsHandler.promptLanguageChange(chatId);
+    }
+
+    // 3. Member Portal Actions
+    if (data === 'mem:card') {
+      return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language, query.message.message_id);
+    }
+    if (data === 'mem:payments') {
+      return this.memberPortalHandler.renderPayments(chatId, authCtx.member, authCtx.language, query.message.message_id);
+    }
+    if (data === 'mem:renew') {
+      return this.memberPortalHandler.renderRenewPlans(chatId, authCtx.member, authCtx.language, query.message.message_id);
+    }
+    if (data.startsWith('mem_plan:')) {
+      const planId = parseInt(data.split(':')[1], 10);
+      return this.memberPortalHandler.processRenewPlanSelect(chatId, authCtx.member, planId, authCtx.language, query.message.message_id);
+    }
+    if (data === 'mem:contact') {
+      return this.memberPortalHandler.renderGymContact(chatId, authCtx.member, authCtx.language, query.message.message_id);
+    }
+    if (data === 'mem:unlink') {
+      return this.memberPortalHandler.processUnlink(chatId, telegramId, authCtx.language);
+    }
+    if (data === 'mem:lang') {
+      return this.settingsHandler.promptLanguageChange(chatId);
+    }
+    if (data.startsWith('mem_select_gym:')) {
+      const memberId = parseInt(data.split(':')[1], 10);
+      return this.memberPortalHandler.handleGymSelection(chatId, telegramId, memberId, authCtx.language);
+    }
+
+    // 4. Cancel & Return Actions
+    if (data === 'action:cancel' || data === 'action:start') {
       await this.db.clearConversation(telegramId);
-      await sendMessage(this.botToken, chatId, t('action_cancelled', authCtx.language));
+      if (data === 'action:cancel') {
+        await sendMessage(this.botToken, chatId, t('action_cancelled', authCtx.language));
+      }
+      if (authCtx.role === 'member' && authCtx.member) {
+        return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+      }
+      if (authCtx.role === 'guest') {
+        return this.startHandler.renderGuestWelcome(chatId, telegramId, authCtx.language);
+      }
       return this.startHandler.renderDashboard(chatId, authCtx);
     }
 
-    // 3. Navigation Actions
+    // 5. Navigation Actions
     if (data === 'action:dashboard') {
       await this.db.clearConversation(telegramId);
+      if (authCtx.role === 'member' && authCtx.member) {
+        return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+      }
+      if (authCtx.role === 'guest') {
+        return this.startHandler.renderGuestWelcome(chatId, telegramId, authCtx.language);
+      }
       return this.startHandler.renderDashboard(chatId, authCtx);
+    }
+
+    // RBAC: Block members and guests from triggering staff or admin actions
+    if (authCtx.role === 'member' || authCtx.role === 'guest') {
+      if (authCtx.role === 'member' && authCtx.member) {
+        return this.memberPortalHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+      }
+      return this.startHandler.renderGuestWelcome(chatId, telegramId, authCtx.language);
     }
 
     if (data === 'action:add_member') {

@@ -96,3 +96,16 @@ export async function sendDocument(token, chatId, filename, contentString, capti
 
   return response.json();
 }
+
+/**
+ * Delete a message from chat
+ */
+export async function deleteMessage(token, chatId, messageId) {
+  const url = `${TELEGRAM_API_BASE}${token}/deleteMessage`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, message_id: messageId })
+  });
+  return response.json();
+}

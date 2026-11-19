@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS members (
     member_code TEXT NOT NULL,
     full_name TEXT NOT NULL,
     mobile TEXT NOT NULL,
+    telegram_id INTEGER,
+    language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'hi')),
     joining_date TEXT NOT NULL, -- YYYY-MM-DD
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'expired', 'archived')),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -72,6 +74,8 @@ CREATE INDEX IF NOT EXISTS idx_members_gym ON members(gym_id);
 CREATE INDEX IF NOT EXISTS idx_members_gym_status ON members(gym_id, status);
 CREATE INDEX IF NOT EXISTS idx_members_gym_code ON members(gym_id, member_code);
 CREATE INDEX IF NOT EXISTS idx_members_gym_mobile ON members(gym_id, mobile);
+CREATE INDEX IF NOT EXISTS idx_members_telegram ON members(telegram_id);
+CREATE INDEX IF NOT EXISTS idx_members_mobile_lookup ON members(mobile);
 
 -- 5. SUBSCRIPTIONS (Membership terms & lifecycle)
 CREATE TABLE IF NOT EXISTS subscriptions (
