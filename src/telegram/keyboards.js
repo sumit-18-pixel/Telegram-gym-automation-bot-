@@ -19,7 +19,7 @@ export function getLanguageKeyboard() {
 /**
  * Main Gym Manager Dashboard Keyboard
  */
-export function getMainDashboardKeyboard(lang, isPlatformAdmin = false) {
+export function getMainDashboardKeyboard(lang, isPlatformAdmin = false, hasMemberPass = false) {
   const keyboard = [
     [
       { text: t('btn_add_member', lang), callback_data: 'action:add_member' },
@@ -38,6 +38,12 @@ export function getMainDashboardKeyboard(lang, isPlatformAdmin = false) {
       { text: t('btn_settings', lang), callback_data: 'action:settings' }
     ]
   ];
+
+  if (hasMemberPass) {
+    keyboard.push([
+      { text: t('btn_switch_to_member_pass', lang), callback_data: 'mem:card' }
+    ]);
+  }
 
   if (isPlatformAdmin) {
     keyboard.push([
@@ -256,23 +262,29 @@ export function getMemberShareContactKeyboard(lang = 'en') {
 /**
  * Member Portal Dashboard Keyboard
  */
-export function getMemberDashboardKeyboard(lang = 'en') {
-  return {
-    inline_keyboard: [
-      [
-        { text: t('btn_mem_card', lang), callback_data: 'mem:card' },
-        { text: t('btn_mem_payments', lang), callback_data: 'mem:payments' }
-      ],
-      [
-        { text: t('btn_mem_renew', lang), callback_data: 'mem:renew' },
-        { text: t('btn_mem_contact', lang), callback_data: 'mem:contact' }
-      ],
-      [
-        { text: t('btn_change_language', lang), callback_data: 'mem:lang' },
-        { text: t('btn_mem_unlink', lang), callback_data: 'mem:unlink' }
-      ]
+export function getMemberDashboardKeyboard(lang = 'en', isStaff = false) {
+  const keyboard = [
+    [
+      { text: t('btn_mem_card', lang), callback_data: 'mem:card' },
+      { text: t('btn_mem_payments', lang), callback_data: 'mem:payments' }
+    ],
+    [
+      { text: t('btn_mem_renew', lang), callback_data: 'mem:renew' },
+      { text: t('btn_mem_contact', lang), callback_data: 'mem:contact' }
+    ],
+    [
+      { text: t('btn_change_language', lang), callback_data: 'mem:lang' },
+      { text: t('btn_mem_unlink', lang), callback_data: 'mem:unlink' }
     ]
-  };
+  ];
+
+  if (isStaff) {
+    keyboard.push([
+      { text: t('btn_switch_to_owner_dashboard', lang), callback_data: 'action:dashboard' }
+    ]);
+  }
+
+  return { inline_keyboard: keyboard };
 }
 
 /**

@@ -61,15 +61,29 @@ export class AuthService {
       ? 'member'
       : 'guest';
 
-    const gymId = member ? member.gym_id : (user ? user.gym_id : null);
-    const gymName = member ? member.gym_name : (user ? user.gym_name : 'My Gym');
-    const gymStatus = member ? member.gym_status : (user ? user.gym_status : 'active');
+    let gymId = null;
+    let gymName = 'My Gym';
+    let gymStatus = 'active';
+
+    if (isStaff || hasAdminRole) {
+      gymId = user?.gym_id || null;
+      gymName = user?.gym_name || (hasAdminRole ? 'Platform Admin' : 'My Gym');
+      gymStatus = user?.gym_status || 'active';
+    } else if (member) {
+      gymId = member.gym_id;
+      gymName = member.gym_name || 'My Gym';
+      gymStatus = member.gym_status || 'active';
+    }
+
+    const preferredLanguage = (isStaff || hasAdminRole)
+      ? ((user && user.language) || (member && member.language) || 'en')
+      : ((member && member.language) || (user && user.language) || 'en');
 
     return {
       isAuthenticated: true,
       isPlatformAdmin: hasAdminRole,
       role: resolvedRole,
-      language: (member && member.language) || (user && user.language) || 'en',
+      language: preferredLanguage,
       gymId,
       gymName: gymName || 'My Gym',
       isGymActive: gymStatus !== 'suspended',

@@ -120,6 +120,9 @@ export default {
   admin_enter_city: '📍 Enter the Gym City / Location:',
   admin_gym_created: '🎉 *New Gym Registered Successfully!*\n\n🆔 *Gym ID:* `{gym_id}`\n🏢 *Name:* {name}\n👤 *Owner Telegram ID:* `{owner_id}`\n📍 *City:* {city}',
   admin_unauthorized: '⛔ *Access Denied.* You do not have platform admin privileges.',
+  owner_onboarded_notification: '🎉 *Congratulations!*\n\nYour gym *{gym_name}* has been successfully registered on Gym Manager Bot!\nYou are registered as the Gym Owner.\n\nTap the button below or send /start to launch your management dashboard:',
+  btn_switch_to_member_pass: '🪪 View My Personal Member Pass',
+  btn_switch_to_owner_dashboard: '🏋️‍♂️ Switch to Gym Dashboard',
 
   // Errors & Alerts
   error_invalid_mobile: '❌ Invalid phone number. Please enter a valid 10-digit Indian mobile number (e.g. 9876543210):',

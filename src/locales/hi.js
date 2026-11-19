@@ -120,6 +120,9 @@ export default {
   admin_enter_city: '📍 जिम का शहर / लोकेशन लिखें:',
   admin_gym_created: '🎉 *नया जिम सफलतापूर्वक रजिस्टर हो गया!*\n\n🆔 *जिम आईडी:* `{gym_id}`\n🏢 *नाम:* {name}\n👤 *मालिक टेलीग्राम आईडी:* `{owner_id}`\n📍 *शहर:* {city}',
   admin_unauthorized: '⛔ *पहुँच अस्वीकृत।* आपके पास सुपर एडमिन अनुमति नहीं है।',
+  owner_onboarded_notification: '🎉 *बधाई हो!*\n\nआपका जिम *{gym_name}* सफलतापूर्वक Gym Manager Bot पर रजिस्टर हो चुका है!\nआप इस जिम के ओनर (Owner) के रूप में सेट हैं।\n\nनीचे दिए गए बटन पर टैप करें या /start भेजकर अपना डैशबोर्ड शुरू करें:',
+  btn_switch_to_member_pass: '🪪 मेरा पर्सनल मेंबर पास देखें',
+  btn_switch_to_owner_dashboard: '🏋️‍♂️ जिम डैशबोर्ड पर जाएं',
 
   // Errors & Alerts
   error_invalid_mobile: '❌ अमान्य मोबाइल नंबर। कृपया 10 अंकों का सही भारतीय मोबाइल नंबर दर्ज करें (उदा. 9876543210):',

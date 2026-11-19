@@ -120,13 +120,18 @@ export class MemberPortalHandler {
   /**
    * Render Digital Member Pass / Card
    */
-  async renderMemberCard(chatId, member, lang = 'en', messageId = null) {
+  async renderMemberCard(chatId, member, lang = 'en', messageId = null, isStaff = null) {
     if (!member) {
       return sendMessage(this.botToken, chatId, t('error_generic', lang));
     }
 
+    if (isStaff === null && member.telegram_id) {
+      const user = await this.db.getUserByTelegramId(member.telegram_id);
+      isStaff = !!(user && (user.role === 'gym_owner' || user.role === 'gym_manager' || user.role === 'platform_admin'));
+    }
+
     const cardText = this.portalService.formatMemberCard(member, lang);
-    const keyboard = getMemberDashboardKeyboard(lang);
+    const keyboard = getMemberDashboardKeyboard(lang, !!isStaff);
 
     if (messageId) {
       return editMessageText(this.botToken, chatId, messageId, cardText, {

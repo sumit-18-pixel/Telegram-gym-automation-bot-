@@ -104,6 +104,23 @@ export class AdminHandler {
         city: data.city
       });
 
+      // Proactively notify the new gym owner
+      try {
+        const ownerWelcomeText = t('owner_onboarded_notification', 'en', {
+          gym_name: data.name,
+          city: data.city
+        });
+        await sendMessage(this.botToken, data.ownerTelegramId, ownerWelcomeText, {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🚀 Open My Gym Dashboard', callback_data: 'action:start' }]
+            ]
+          }
+        });
+      } catch (notifyErr) {
+        console.warn('Could not send direct notification to new owner:', notifyErr);
+      }
+
       await this.db.clearConversation(telegramId);
 
       const successText = t('admin_gym_created', lang, {

@@ -233,4 +233,40 @@ test('Production Member Portal & Multi-Role Verification', async () => {
   assert.ok(memberReminder, 'Expiring member must receive direct reminder on Telegram');
   assert.match(memberReminder.body.text, /Suresh Kumar/);
   assert.match(memberReminder.body.text, /Titan Fitness/);
+
+  // 12. Dual-Role Resolution Test: User is Owner of Gym B, but also Member of Gym A (which is suspended)
+  const dualOwnerId = 6056306399;
+  // Create Gym B where dualOwnerId is owner
+  await db.createGym({
+    id: 'gym_sparta',
+    name: 'Sparta Gym',
+    ownerTelegramId: dualOwnerId,
+    phone: '7766554433',
+    city: 'Pauri'
+  });
+
+  // Link dualOwnerId as a member of Gym A
+  await db.linkMemberTelegram('gym_titan', expMember.memberId, dualOwnerId);
+
+  // Suspend Gym A
+  await db.updateGymStatus('gym_titan', 'suspended');
+
+  // dualOwnerId sends /start
+  await router.handleUpdate({
+    message: {
+      chat: { id: dualOwnerId },
+      from: { id: dualOwnerId, first_name: 'SpartaOwner' },
+      text: '/start'
+    }
+  });
+
+  lastMsg = outgoingMessages[outgoingMessages.length - 1];
+  // Must render Sparta Gym dashboard, NOT suspended Titan Fitness!
+  assert.match(lastMsg.body.text, /Sparta Gym/);
+  assert.doesNotMatch(lastMsg.body.text, /suspended/i);
+  // Must include button to switch to their personal member pass
+  const hasMemberPassBtn = lastMsg.body.reply_markup?.inline_keyboard?.some(row =>
+    row.some(btn => btn.callback_data === 'mem:card')
+  );
+  assert.ok(hasMemberPassBtn, 'Owner with linked member record must see Member Pass switch button');
 });

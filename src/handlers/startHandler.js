@@ -31,7 +31,8 @@ export class StartHandler {
       if (!authCtx.isGymActive) {
         return sendMessage(this.botToken, chatId, t('gym_suspended', authCtx.language));
       }
-      return this.memberHandler.renderMemberCard(chatId, authCtx.member, authCtx.language);
+      const isStaff = !!(authCtx.user && (authCtx.user.role === 'gym_owner' || authCtx.user.role === 'gym_manager' || authCtx.isPlatformAdmin));
+      return this.memberHandler.renderMemberCard(chatId, authCtx.member, authCtx.language, null, isStaff);
     }
 
     // 2. If user is a Guest (Unlinked / Not logged in)
@@ -89,7 +90,7 @@ export class StartHandler {
     const gymName = authCtx.gymName || 'Gym Manager';
 
     const text = `${t('welcome_title', lang, { gym_name: gymName })}\n\n${t('welcome_sub', lang)}\n\n${t('dashboard_desc', lang)}`;
-    const keyboard = getMainDashboardKeyboard(lang, authCtx.isPlatformAdmin);
+    const keyboard = getMainDashboardKeyboard(lang, authCtx.isPlatformAdmin, !!authCtx.member);
 
     return sendMessage(this.botToken, chatId, text, { reply_markup: keyboard });
   }
