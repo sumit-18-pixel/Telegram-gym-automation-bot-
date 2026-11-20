@@ -165,5 +165,26 @@ export default {
   mem_renew_select_plan: '🔄 *Request Membership Renewal*\n\nPlease choose a plan below to send a renewal request to your gym manager:',
   mem_renew_success: '✅ *Renewal Request Sent!*\n\nYour request for *{plan_name}* ({price}) has been sent to *{gym_name}* management.\nThey will verify your payment and extend your pass shortly.',
   mem_contact_info: '🏢 *{gym_name} – Contact & Info*\n\n📍 *City:* {city}\n📱 *Phone:* {phone}\n\nFor questions about your membership, fees, or gym hours, feel free to contact gym staff!',
-  mem_unlinked_success: '✅ Your Telegram account has been disconnected from your gym pass. Type /start anytime to log in again.'
+  mem_unlinked_success: '✅ Your Telegram account has been disconnected from your gym pass. Type /start anytime to log in again.',
+
+  // QR Code & Self-Registration
+  btn_gym_qr: '📲 Front Desk QR Code',
+  btn_pending_reg: '🔔 Pending Registrations ({count})',
+  qr_caption: '📲 *{gym_name} – Front Desk Registration QR Code*\n\nPrint this QR code and display it at your gym counter!\n\nNew members can scan this code with their phone to submit their registration in 30 seconds.\n\n🔗 *Direct Telegram Link:*\n{link}\n\n_Note: Customers cannot enter payment details. You collect fees and activate passes directly._',
+  self_reg_welcome: '👋 *Welcome to {gym_name}!* 🏋️‍♂️\n\nRegister yourself in 30 seconds. Please enter your details below:\n\n👤 *Step 1/3: What is your Full Name?*',
+  self_reg_mobile_prompt: '📱 *Step 2/3: Mobile Number*\n\nClick the button below to share your number or type your 10-digit mobile number (e.g. `9876543210`):',
+  self_reg_plan_prompt: '📦 *Step 3/3: Choose Your Membership Plan*\n\nSelect the plan you wish to join:',
+  self_reg_confirm_title: '📋 *Confirm Your Registration Details*',
+  self_reg_confirm_body: '👤 *Name:* {name}\n📱 *Mobile:* {mobile}\n📦 *Plan:* {plan} ({duration} Months)\n💰 *Standard Fee:* {fee}\n🏢 *Gym:* {gym_name}\n\n_Please confirm to send your registration to the front desk:_',
+  btn_submit_registration: '✅ Submit Registration',
+  self_reg_submitted: '🎉 *Registration Submitted Successfully!*\n\nYour details have been received by *{gym_name}* management.\n\n⏳ *Next Step:* Please pay your membership fee at the gym front desk. Once staff confirms your payment, your **Digital Gym Pass** will be activated here automatically!',
+  self_reg_pending_view: '⏳ *Registration Pending Activation*\n\n🏢 *Gym:* {gym_name}\n👤 *Name:* {name}\n📱 *Mobile:* {mobile}\n📦 *Requested Plan:* {plan}\n\nYour details are with the front desk. Please pay your fee at the counter to activate your pass!',
+  owner_alert_new_self_reg: '🔔 *New Member Registration Request!*\n\n🏢 *Gym:* {gym_name}\n👤 *Name:* {name}\n📱 *Mobile:* `{mobile}`\n📦 *Requested Plan:* {plan} ({duration} Months)\n💵 *Standard Fee:* {fee}\n\n_Applicant is waiting for payment verification and pass activation:_',
+  btn_collect_fee_activate: '💰 Collect Fee & Activate',
+  btn_reject_registration: '❌ Reject / Cancel',
+  pending_reg_title: '🔔 *Pending Self-Registrations ({count})*',
+  no_pending_reg: 'ℹ️ No pending registrations right now.',
+  owner_reg_rejected: '❌ Registration for *{name}* has been rejected.',
+  member_reg_rejected: '❌ Your registration request at *{gym_name}* was declined. Please speak with the front desk staff.',
+  member_reg_activated: '🎉 *Congratulations, {name}!*\n\nYour membership at *{gym_name}* has been approved and activated!\n\nHere is your Digital Membership Pass:'
 };

@@ -109,3 +109,29 @@ export async function deleteMessage(token, chatId, messageId) {
   });
   return response.json();
 }
+
+/**
+ * Send a photo (e.g. QR code) to a chat via URL
+ */
+export async function sendPhoto(token, chatId, photoUrl, caption = '', options = {}) {
+  const url = `${TELEGRAM_API_BASE}${token}/sendPhoto`;
+  const body = {
+    chat_id: chatId,
+    photo: photoUrl,
+    caption,
+    parse_mode: options.parse_mode !== undefined ? options.parse_mode : 'Markdown',
+    reply_markup: options.reply_markup || undefined
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  const resJson = await response.json();
+  if (!resJson.ok) {
+    console.error('Telegram sendPhoto error:', resJson);
+  }
+  return resJson;
+}

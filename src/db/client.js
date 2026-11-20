@@ -197,6 +197,7 @@ export class DbClient {
     gymId,
     fullName,
     mobile,
+    telegramId = null,
     joiningDate,
     planId,
     planName,
@@ -213,10 +214,10 @@ export class DbClient {
     // 1. Insert Member
     const memberInsert = await this.db
       .prepare(
-        `INSERT INTO members (gym_id, member_code, full_name, mobile, joining_date, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 'active', ?, ?)`
+        `INSERT INTO members (gym_id, member_code, full_name, mobile, telegram_id, joining_date, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)`
       )
-      .bind(gymId, memberCode, fullName, mobile, joiningDate, now, now)
+      .bind(gymId, memberCode, fullName, mobile, telegramId || null, joiningDate, now, now)
       .run();
 
     const memberId = memberInsert.meta?.last_row_id;
@@ -277,6 +278,10 @@ export class DbClient {
   /**
    * Get member profile by member ID with active subscription details
    */
+  async getMemberById(gymId, memberId) {
+    return this.getMemberProfile(gymId, memberId);
+  }
+
   async getMemberProfile(gymId, memberId) {
     return this.db
       .prepare(
@@ -840,5 +845,136 @@ export class DbClient {
       .bind(gymId, memberId)
       .all();
     return results || [];
+  }
+
+  // ==========================================================================
+  // 12. PENDING REGISTRATIONS (QR-Code Member Self-Registration Queue)
+  // ==========================================================================
+
+  /**
+   * Create a new pending self-registration
+   */
+  async createPendingRegistration({
+    gymId,
+    telegramId,
+    fullName,
+    mobile,
+    planId,
+    planName,
+    durationMonths,
+    standardFeePaise
+  }) {
+    const now = getNowIST();
+    const result = await this.db
+      .prepare(
+        `INSERT INTO pending_registrations (
+          gym_id, telegram_id, full_name, mobile, plan_id, plan_name,
+          duration_months, standard_fee_paise, status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
+      )
+      .bind(
+        gymId,
+        telegramId,
+        fullName,
+        mobile,
+        planId,
+        planName,
+        durationMonths,
+        standardFeePaise,
+        now,
+        now
+      )
+      .run();
+
+    return { id: result.meta?.last_row_id };
+  }
+
+  /**
+   * Get all pending registrations for a gym
+   */
+  async getPendingRegistrationsByGym(gymId) {
+    const { results } = await this.db
+      .prepare(
+        `SELECT * FROM pending_registrations
+         WHERE gym_id = ? AND status = 'pending'
+         ORDER BY id DESC`
+      )
+      .bind(gymId)
+      .all();
+    return results || [];
+  }
+
+  /**
+   * Count pending registrations for a gym
+   */
+  async countPendingRegistrations(gymId) {
+    const row = await this.db
+      .prepare(`SELECT COUNT(*) as count FROM pending_registrations WHERE gym_id = ? AND status = 'pending'`)
+      .bind(gymId)
+      .first();
+    return row ? row.count : 0;
+  }
+
+  /**
+   * Get pending registration by ID (optional gym check)
+   */
+  async getPendingRegistrationById(id, gymId = null) {
+    if (gymId) {
+      return this.db
+        .prepare(`SELECT * FROM pending_registrations WHERE id = ? AND gym_id = ?`)
+        .bind(id, gymId)
+        .first();
+    }
+    return this.db
+      .prepare(`SELECT * FROM pending_registrations WHERE id = ?`)
+      .bind(id)
+      .first();
+  }
+
+  /**
+   * Get pending registration by Telegram ID (optional gym check)
+   */
+  async getPendingRegistrationByTelegram(telegramId, gymId = null) {
+    if (gymId) {
+      return this.db
+        .prepare(
+          `SELECT pr.*, g.name as gym_name, g.phone as gym_phone, g.city as gym_city
+           FROM pending_registrations pr
+           JOIN gyms g ON pr.gym_id = g.id
+           WHERE pr.telegram_id = ? AND pr.gym_id = ? AND pr.status = 'pending'
+           ORDER BY pr.id DESC
+           LIMIT 1`
+        )
+        .bind(telegramId, gymId)
+        .first();
+    }
+    return this.db
+      .prepare(
+        `SELECT pr.*, g.name as gym_name, g.phone as gym_phone, g.city as gym_city
+         FROM pending_registrations pr
+         JOIN gyms g ON pr.gym_id = g.id
+         WHERE pr.telegram_id = ? AND pr.status = 'pending'
+         ORDER BY pr.id DESC
+         LIMIT 1`
+      )
+      .bind(telegramId)
+      .first();
+  }
+
+  /**
+   * Update pending registration status ('approved' or 'rejected')
+   */
+  async updatePendingRegistrationStatus(id, status, gymId = null) {
+    const now = getNowIST();
+    if (gymId) {
+      return this.db
+        .prepare(`UPDATE pending_registrations SET status = ?, updated_at = ? WHERE id = ? AND gym_id = ?`)
+        .bind(status, now, id, gymId)
+        .run();
+    }
+    return this.db
+      .prepare(`UPDATE pending_registrations SET status = ?, updated_at = ? WHERE id = ?`)
+      .bind(status, now, id)
+      .run();
   }
 }

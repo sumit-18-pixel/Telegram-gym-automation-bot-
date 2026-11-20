@@ -19,8 +19,16 @@ export function getLanguageKeyboard() {
 /**
  * Main Gym Manager Dashboard Keyboard
  */
-export function getMainDashboardKeyboard(lang, isPlatformAdmin = false, hasMemberPass = false) {
-  const keyboard = [
+export function getMainDashboardKeyboard(lang, isPlatformAdmin = false, hasMemberPass = false, pendingCount = 0) {
+  const keyboard = [];
+
+  if (pendingCount > 0) {
+    keyboard.push([
+      { text: t('btn_pending_reg', lang, { count: pendingCount }), callback_data: 'action:pending_reg' }
+    ]);
+  }
+
+  keyboard.push(
     [
       { text: t('btn_add_member', lang), callback_data: 'action:add_member' },
       { text: t('btn_all_members', lang), callback_data: 'action:all_members' }
@@ -36,8 +44,11 @@ export function getMainDashboardKeyboard(lang, isPlatformAdmin = false, hasMembe
     [
       { text: t('btn_reports', lang), callback_data: 'action:reports' },
       { text: t('btn_settings', lang), callback_data: 'action:settings' }
+    ],
+    [
+      { text: t('btn_gym_qr', lang), callback_data: 'action:gym_qr' }
     ]
-  ];
+  );
 
   if (hasMemberPass) {
     keyboard.push([
@@ -193,6 +204,7 @@ export function getReportsKeyboard(lang) {
 export function getSettingsKeyboard(lang) {
   return {
     inline_keyboard: [
+      [{ text: t('btn_gym_qr', lang), callback_data: 'action:gym_qr' }],
       [{ text: t('btn_change_language', lang), callback_data: 'action:change_language' }],
       [{ text: t('btn_plans_manage', lang), callback_data: 'action:view_plans' }],
       [{ text: t('btn_back', lang), callback_data: 'action:dashboard' }]
@@ -314,5 +326,59 @@ export function getGymSelectionKeyboard(memberships, lang = 'en') {
   ]);
 
   keyboard.push([{ text: t('btn_cancel', lang), callback_data: 'action:cancel' }]);
+  return { inline_keyboard: keyboard };
+}
+
+/**
+ * Self-Registration: Plan Selection Keyboard
+ */
+export function getSelfRegPlanKeyboard(plans, lang = 'en') {
+  const keyboard = plans.map(p => [
+    {
+      text: `📦 ${p.name} - ${formatINR(p.price_paise)} (${p.duration_months} M)`,
+      callback_data: `reg_plan:${p.id}`
+    }
+  ]);
+
+  keyboard.push([{ text: t('btn_cancel', lang), callback_data: 'action:cancel' }]);
+  return { inline_keyboard: keyboard };
+}
+
+/**
+ * Self-Registration: Confirmation Keyboard
+ */
+export function getSelfRegConfirmKeyboard(lang = 'en') {
+  return {
+    inline_keyboard: [
+      [{ text: t('btn_submit_registration', lang), callback_data: 'self_reg:submit' }],
+      [{ text: t('btn_cancel', lang), callback_data: 'action:cancel' }]
+    ]
+  };
+}
+
+/**
+ * Owner Action on New Self-Registration
+ */
+export function getPendingRegOwnerActionKeyboard(regId, lang = 'en') {
+  return {
+    inline_keyboard: [
+      [{ text: t('btn_collect_fee_activate', lang), callback_data: `appr_reg:start:${regId}` }],
+      [{ text: t('btn_reject_registration', lang), callback_data: `appr_reg:reject:${regId}` }]
+    ]
+  };
+}
+
+/**
+ * List of Pending Registrations
+ */
+export function getPendingRegistrationsListKeyboard(registrations, lang = 'en') {
+  const keyboard = registrations.map(r => [
+    {
+      text: `👤 ${r.full_name} (${r.requested_plan_name || 'Plan'}) - ${r.mobile}`,
+      callback_data: `appr_reg:start:${r.id}`
+    }
+  ]);
+
+  keyboard.push([{ text: t('btn_back', lang), callback_data: 'action:dashboard' }]);
   return { inline_keyboard: keyboard };
 }

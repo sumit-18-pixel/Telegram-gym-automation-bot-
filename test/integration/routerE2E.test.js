@@ -43,7 +43,7 @@ test('Telegram Router End-to-End Webhook Simulation', async () => {
   assert.match(lastMsg.body.text, /Spartan Gym/);
   // Verify dashboard buttons are present
   const keyboard = lastMsg.body.reply_markup.inline_keyboard;
-  assert.equal(keyboard.length, 4); // 4 rows of 2 buttons each = 8 buttons
+  assert.equal(keyboard.length, 5); // 4 rows of 2 buttons each + 1 row with QR code button
   assert.equal(keyboard[0][0].text, '➕ Add New Member');
   assert.equal(keyboard[0][1].text, '👥 All Members');
 

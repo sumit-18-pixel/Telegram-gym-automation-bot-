@@ -9,6 +9,7 @@ import { ReportHandler } from '../handlers/reportHandler.js';
 import { SettingsHandler } from '../handlers/settingsHandler.js';
 import { AdminHandler } from '../handlers/adminHandler.js';
 import { MemberPortalHandler } from '../handlers/memberPortalHandler.js';
+import { SelfRegistrationHandler } from '../handlers/selfRegistrationHandler.js';
 import { t } from '../locales/index.js';
 
 export class TelegramRouter {
@@ -31,6 +32,7 @@ export class TelegramRouter {
     this.settingsHandler = new SettingsHandler(db, botToken);
     this.adminHandler = new AdminHandler(db, botToken);
     this.memberPortalHandler = new MemberPortalHandler(db, botToken);
+    this.selfRegHandler = new SelfRegistrationHandler(db, botToken, this.memberPortalHandler);
   }
 
   /**
@@ -65,6 +67,10 @@ export class TelegramRouter {
 
     // 1. Native Contact Sharing
     if (message.contact && message.contact.phone_number) {
+      const conv = await this.db.getConversation(telegramId);
+      if (conv && conv.state === 'SELF_REG_MOBILE') {
+        return this.selfRegHandler.processMobileStep(chatId, telegramId, message.contact.phone_number, authCtx.language, conv);
+      }
       return this.memberPortalHandler.processPhoneSubmission(
         chatId,
         telegramId,
@@ -74,8 +80,9 @@ export class TelegramRouter {
     }
 
     // 2. Slash Commands
-    if (text === '/start' || text === '/help') {
-      return this.startHandler.handleStart(chatId, telegramId, authCtx);
+    if (text.startsWith('/start') || text === '/help') {
+      const startPayload = text.startsWith('/start') ? (text.split(' ')[1] || null) : null;
+      return this.startHandler.handleStart(chatId, telegramId, authCtx, startPayload);
     }
 
     if (text === '/admin') {
@@ -104,6 +111,18 @@ export class TelegramRouter {
           text,
           authCtx.language
         );
+      }
+      if (conv.state === 'SELF_REG_NAME') {
+        return this.selfRegHandler.processNameStep(chatId, telegramId, text, authCtx.language, conv);
+      }
+      if (conv.state === 'SELF_REG_MOBILE') {
+        return this.selfRegHandler.processMobileStep(chatId, telegramId, text, authCtx.language, conv);
+      }
+      if (conv.state === 'APPROVE_REG_FEE') {
+        return this.selfRegHandler.processOwnerFeeStep(chatId, telegramId, text, authCtx, conv);
+      }
+      if (conv.state === 'APPROVE_REG_PAID') {
+        return this.selfRegHandler.processOwnerPaidStep(chatId, telegramId, text, authCtx, conv);
       }
       if (conv.state === 'ADD_MEMBER') {
         return this.memberHandler.processAddMemberStep(chatId, telegramId, text, authCtx, conv);
@@ -200,7 +219,23 @@ export class TelegramRouter {
       return this.memberPortalHandler.handleGymSelection(chatId, telegramId, memberId, authCtx.language);
     }
 
-    // 4. Cancel & Return Actions
+    // 4. Member Self-Registration Applicant Actions (Allowed for guests)
+    if (data.startsWith('reg_plan:')) {
+      const planId = parseInt(data.split(':')[1], 10);
+      const conv = await this.db.getConversation(telegramId);
+      if (conv && conv.state === 'SELF_REG_PLAN') {
+        return this.selfRegHandler.handlePlanSelect(chatId, telegramId, planId, authCtx.language, conv);
+      }
+    }
+
+    if (data === 'self_reg:submit') {
+      const conv = await this.db.getConversation(telegramId);
+      if (conv && conv.state === 'SELF_REG_CONFIRM') {
+        return this.selfRegHandler.submitRegistration(chatId, telegramId, authCtx.language, conv);
+      }
+    }
+
+    // 5. Cancel & Return Actions
     if (data === 'action:cancel' || data === 'action:start') {
       await this.db.clearConversation(telegramId);
       if (data === 'action:cancel') {
@@ -271,6 +306,25 @@ export class TelegramRouter {
       return this.settingsHandler.renderSettings(chatId, authCtx);
     }
 
+    if (data === 'action:gym_qr') {
+      const gym = await this.db.getGymById(authCtx.gymId);
+      return this.selfRegHandler.renderGymQrCode(chatId, gym, authCtx.language);
+    }
+
+    if (data === 'action:pending_reg') {
+      return this.selfRegHandler.listPendingRegistrations(chatId, authCtx);
+    }
+
+    if (data.startsWith('appr_reg:start:')) {
+      const regId = parseInt(data.replace('appr_reg:start:', ''), 10);
+      return this.selfRegHandler.startOwnerApproval(chatId, telegramId, regId, authCtx);
+    }
+
+    if (data.startsWith('appr_reg:reject:')) {
+      const regId = parseInt(data.replace('appr_reg:reject:', ''), 10);
+      return this.selfRegHandler.handleOwnerReject(chatId, telegramId, regId, authCtx);
+    }
+
     if (data === 'action:change_language') {
       return this.settingsHandler.promptLanguageChange(chatId);
     }
@@ -328,9 +382,12 @@ export class TelegramRouter {
       return this.adminHandler.handleToggleGymStatus(chatId, data, authCtx);
     }
 
-    // 7. Wizard-specific callbacks (Add Member, Renew, Payment)
+    // 7. Wizard-specific callbacks (Add Member, Renew, Payment, Self-Reg Approval)
     const conv = await this.db.getConversation(telegramId);
     if (conv) {
+      if (conv.state.startsWith('APPROVE_REG_')) {
+        return this.selfRegHandler.handleOwnerApprovalCallback(chatId, telegramId, data, authCtx, conv);
+      }
       if (conv.state === 'ADD_MEMBER') {
         return this.memberHandler.handleAddMemberCallback(chatId, telegramId, data, authCtx, conv);
       }

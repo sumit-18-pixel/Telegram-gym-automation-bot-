@@ -6,6 +6,7 @@ import {
   getGuestWelcomeKeyboard
 } from '../telegram/keyboards.js';
 import { MemberPortalHandler } from './memberPortalHandler.js';
+import { SelfRegistrationHandler } from './selfRegistrationHandler.js';
 import { t } from '../locales/index.js';
 
 export class StartHandler {
@@ -17,14 +18,23 @@ export class StartHandler {
     this.db = db;
     this.botToken = botToken;
     this.memberHandler = new MemberPortalHandler(db, botToken);
+    this.selfRegHandler = new SelfRegistrationHandler(db, botToken, this.memberHandler);
   }
 
   /**
    * Handle /start command
    */
-  async handleStart(chatId, telegramId, authCtx) {
+  async handleStart(chatId, telegramId, authCtx, startPayload = null) {
     // Clear any active wizard state
     await this.db.clearConversation(telegramId);
+
+    // Deep Link Handling (e.g. /start join_<gymId> from Front Desk QR)
+    if (startPayload && startPayload.startsWith('join_')) {
+      const gymId = startPayload.replace('join_', '').trim();
+      if (gymId) {
+        return this.selfRegHandler.startSelfRegistration(chatId, telegramId, gymId, authCtx.language);
+      }
+    }
 
     // 1. If user is a linked Gym Member
     if (authCtx.role === 'member' && authCtx.member) {
@@ -89,8 +99,13 @@ export class StartHandler {
     const lang = authCtx.language || 'en';
     const gymName = authCtx.gymName || 'Gym Manager';
 
+    let pendingCount = 0;
+    if (authCtx.gymId) {
+      pendingCount = await this.db.countPendingRegistrations(authCtx.gymId);
+    }
+
     const text = `${t('welcome_title', lang, { gym_name: gymName })}\n\n${t('welcome_sub', lang)}\n\n${t('dashboard_desc', lang)}`;
-    const keyboard = getMainDashboardKeyboard(lang, authCtx.isPlatformAdmin, !!authCtx.member);
+    const keyboard = getMainDashboardKeyboard(lang, authCtx.isPlatformAdmin, !!authCtx.member, pendingCount);
 
     return sendMessage(this.botToken, chatId, text, { reply_markup: keyboard });
   }
